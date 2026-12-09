@@ -27,6 +27,11 @@ install. Everything it changes lives in `/root/HDFR` and one boot hook.
 The installer and the bundle are separate files. The installer ships **no** bundle;
 you load one into it (Step 2). That is deliberate: HDFR updates independently.
 
+The latest installer is [here](https://github.com/fetchtv-info/HDFetchRun/releases/latest/download/HDFetchRun-Installer.exe).
+You only need this for the initial install. 
+
+The latest bundle is [here](https://github.com/fetchtv-info/fetchtv-mighty3-hardwre/releases/latest)
+
 ---
 
 ## Step 1 — Start the installer
