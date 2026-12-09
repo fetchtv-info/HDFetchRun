@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDFetchRun Installer</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">HF</div>
+  <div>
+    <h1>HDFetchRun Installer</h1>
+    <div class="sub" id="banner">&nbsp;</div>
+  </div>
+  <div class="headmeta">host <b id="v-host">&mdash;</b></div>
+</header>
+
+<div class="toolbar">
+  <button class="ghost" data-mode="listen">Start listening</button>
+  <button class="ghost" data-mode="install">Arm install</button>
+  <button class="ghost" data-mode="stop">Stop</button>
+  <button class="ghost small" id="quitb">Quit</button>
+  <span class="counter"><span id="badge" class="pill ok">idle</span></span>
+</div>
+
+<section class="card" id="bundlecard">
+  <div class="cardhead">
+    <h2>Bundle</h2>
+    <label class="ghost small pick" for="bundlefile">Choose bundle&hellip;</label>
+    <input type="file" id="bundlefile" accept=".gz,.tgz,.tar.gz,application/gzip">
+  </div>
+  <div id="dropzone" class="dropzone">
+    <b id="bundle-title">No bundle loaded</b>
+    <span id="bundle-sub">Drop an hdfr bundle here (hdfr-bundle.tar.gz), or choose a file. The installer ships without one.</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Progress</h2>
+  <ol class="steps">
+    <li data-step="listen"><b>Listen</b><span>Start the DNS server and watch what the box asks for. Nothing is intercepted yet.</span></li>
+    <li data-step="arm"><b>Arm</b><span>Serve the injector and the bundle, then follow the instructions below.</span></li>
+    <li data-step="box"><b>Box</b><span>The box asks for the redirect page and fetches the bundle.</span></li>
+    <li data-step="install"><b>Install</b><span>The box stages, verifies and installs. It reboots when done.</span></li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>State</h2>
+  <div class="kv">
+    <div class="k">Host for the box</div><div class="v" id="v-host2">&mdash;</div>
+    <div class="k">Stages seen</div><div class="v" id="v-stages">&mdash;</div>
+    <div class="k">Bundle</div><div class="v" id="v-bundle">&mdash;</div>
+    <div class="k">Upstream DNS</div><div class="v" id="v-up">&mdash;</div>
+    <div class="k">Vendor files</div><div class="v" id="v-fp">&mdash;</div>
+    <div class="k">Note</div><div class="v" id="v-note">&mdash;</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="cardhead">
+    <h2>Events</h2>
+    <span id="copied" class="copied"></span>
+    <button class="ghost small" id="copy">Copy</button>
+    <button class="ghost small" id="diagb">Copy diagnostics</button>
+    <button class="ghost small" id="logb">Log folder</button>
+  </div>
+  <pre id="log"></pre>
+</section>
+<script src="/app.js"></script>
+</body>
+</html>
