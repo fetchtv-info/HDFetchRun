@@ -5,6 +5,6 @@ line does not match the current source, the run is stale.
 """
 
 VERSION = "0.4.0"
-REVISION = 62
+REVISION = 64
 
 BANNER = "hdfi %s rev %d" % (VERSION, REVISION)

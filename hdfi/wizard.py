@@ -84,7 +84,7 @@ EVENT_FIELDS = ("route", "matched", "bytes", "name", "dns", "tls", "http",
                 "gateway", "mask", "source", "ms", "asked", "losses", "given",
                 "using", "client_id", "mtype", "xid", "ciaddr", "yiaddr", "opts",
                 "head_hex", "opts_hex", "sample", "probed", "busy", "arp", "label",
-                "any_fetch", "tries", "ip", "device")
+                "any_fetch", "tries", "ip", "device", "label")
 
 
 def _event(rec):

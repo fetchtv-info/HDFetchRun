@@ -59,14 +59,18 @@ FETCH_ID_RE = re.compile(r"^(M6[0-9A-Za-z]{2}T)-([0-9A-Fa-f:.-]{17})$")
 
 
 def fetch_identity(mac, client_id):
-    """Is this a FetchTV box, and which one? None if either mark is missing.
+    """Is this a FetchTV box, and which one? None if it is not.
 
-    Both marks are required on purpose: an address in FetchTV's OUI is one
-    guess about what a device is, and option 61 in the "M6xxT-<mac>" shape is
-    another. Together they are specific enough to answer an unknown box without
-    answering somebody else's laptop.
+    The identity is the address the box *names itself*: option 61 as a type-0
+    string in the "M6xxT-<mac>" shape, naming a MAC in FetchTV's OUI. That is
+    what the box calls itself and what is printed on its case. The chaddr of a
+    given packet is only the interface it happens to be speaking from - the
+    M616T sometimes DHCPs with its WiFi address (28:2e:89:..) and names its
+    Ethernet address in the client id. Answering only when chaddr was in the OUI
+    meant ignoring half its boots, and keying the box by chaddr meant a box
+    discovered on one interface was not recognised on the other.
     """
-    if not client_id or mac is None or len(mac) < 6 or mac[:3] != FETCH_OUI:
+    if not client_id or mac is None or len(mac) < 6:
         return None
     raw = client_id
     if raw[:1] in (b"\x00", b"\x01"):
@@ -84,10 +88,11 @@ def fetch_identity(mac, client_id):
         return None
     if id_mac[:3] != FETCH_OUI:
         return None
-    mac_t = mac_text(mac[:6])
+    mac_t = mac_text(id_mac)
     model = m.group(1)
     return {"mac": mac_t, "model": model, "client_id": text,
             "label": "%s %s" % (model, mac_t),
+            "chaddr": mac_text(mac[:6]),
             "id_matches_mac": id_mac == mac[:6]}
 
 # states
@@ -630,6 +635,7 @@ class DhcpRace:
         self.pool = []                    # free-looking addresses, best first
         self.addr_for = {}                # mac -> address we are offering it
         self.candidates = {}              # mac -> Fetch box seen only by ARP
+        self.aliases = {}                 # chaddr text -> the box's identity mac
         self.arpsniff = None
         self._sweep_at = 0.0
         self._arp_q = []
@@ -1170,13 +1176,28 @@ class DhcpRace:
                 pass
 
     # -- who to answer -----------------------------------------------------
+    def _who(self, mtext):
+        """The box a chaddr belongs to: its client-id identity, else itself.
+
+        The M616T speaks DHCP from its WiFi address on some boots while naming
+        its Ethernet address in option 61. Everything that asks "is this our
+        box?" goes through here, so the answer does not depend on which
+        interface it picked this time.
+        """
+        return self.aliases.get(mtext, mtext)
+
     def _primary(self, mtext):
         """Is this the box the operator is installing on (or nobody yet)?"""
-        return self.mac is None or mtext == self.mac_text
+        return self.mac is None or self._who(mtext) == self.mac_text
 
     def _accepts(self, macb, ident):
-        if self.mac is not None and macb[:6] == self.mac[:6]:
-            return True
+        if self.mac is not None:
+            if macb[:6] == self.mac[:6]:
+                return True
+            # Same box, another interface: its client id names the address the
+            # operator selected.
+            if ident is not None and ident["mac"] == self.mac_text:
+                return True
         return bool(self.any_fetch and ident is not None)
 
     def _addr_for(self, mtext, requested=None):
@@ -1253,6 +1274,11 @@ class DhcpRace:
         ident = fetch_identity(macb, p.get("client_id"))
         if ident is not None:
             self._note_box(ident, addr)
+            if ident["mac"] != mtext and self.aliases.get(mtext) != ident["mac"]:
+                self.aliases[mtext] = ident["mac"]
+                self._queue("dhcp_identity", mac=mtext, label=ident["label"],
+                            note="%s is speaking DHCP from %s but names %s - same box"
+                                 % (ident["label"], mtext, ident["mac"]))
         if not self._accepts(macb, ident):
             self.others += 1
             # Keep a few full samples of anything else that speaks DHCP on this
@@ -1318,7 +1344,7 @@ class DhcpRace:
         different one, so the forged release has to quote the box's own.
         """
         cid = p.get("client_id")
-        if self.mac is not None and mtext == self.mac_text:
+        if self.mac is not None and self._primary(mtext):
             if cid and cid != self.client_id and cid != self.learned_client_id:
                 self.learned_client_id = cid
                 self.client_id = cid
@@ -1414,7 +1440,7 @@ class DhcpRace:
         ip = want if want and want != "0.0.0.0" else self._addr_for(mtext)
         self.addr_for[mtext] = ip
         self._ack(macb, p["xid"], ip)
-        rec = self.boxes.get(mtext)
+        rec = self.boxes.get(self._who(mtext))
         if rec is not None:
             if rec.get("ip") != ip or not rec.get("acks"):
                 rec["ip"] = ip
@@ -1446,7 +1472,7 @@ class DhcpRace:
         ip = p["ciaddr"] if p["ciaddr"] != "0.0.0.0" else self._addr_for(mtext)
         self.addr_for[mtext] = ip
         self._ack(macb, p["xid"], "0.0.0.0", msgtype=ACK)
-        rec = self.boxes.get(mtext)
+        rec = self.boxes.get(self._who(mtext))
         if rec is not None and rec.get("ip") != ip:
             rec["ip"] = ip
             self.boxes_rev += 1

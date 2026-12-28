@@ -250,6 +250,8 @@ function line(e) {
       return t + "  dhcp       internal: " + (e.error || "");
     case "dhcp_client_id":
       return t + "  dhcp       " + (e.note || ("client id " + e.client_id));
+    case "dhcp_identity":
+      return t + "  dhcp       " + (e.note || ("same box on another interface"));
     case "dhcp_arp_npcap":
       return t + "  dhcp       " + (e.note || "Npcap ARP capture");
     case "dhcp_candidate":
