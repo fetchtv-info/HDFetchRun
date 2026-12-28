@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HDFetchRun Installer</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">HF</div>
+  <div>
+    <h1>HDFetchRun Installer</h1>
+    <div class="sub" id="banner">&nbsp;</div>
+  </div>
+  <div class="headmeta">host <b id="v-host">&mdash;</b></div>
+</header>
+
+<div class="toolbar">
+  <button class="ghost" id="btn-test" data-mode="listen">Start listening</button>
+  <button class="ghost" data-mode="install">Arm install</button>
+  <button class="ghost" data-mode="stop">Stop</button>
+  <button class="ghost small" id="quitb">Quit</button>
+  <span class="counter"><span id="badge" class="pill ok">idle</span></span>
+</div>
+
+<section class="card" id="opcard">
+  <h2>Operation</h2>
+  <div class="modes">
+    <label class="mode">
+      <input type="radio" name="opmode" value="dns">
+      <span><b>DNS Mode</b><em>Set the DNS of the Fetch box to <span id="op-host">&mdash;</span> by hand.</em></span>
+    </label>
+    <label class="mode">
+      <input type="radio" name="opmode" value="dhcp" checked>
+      <span><b>DHCP Mode</b><em>Set the Fetch box's network to Automatically Detect (IPv4) and let this installer answer its DHCP.</em></span>
+    </label>
+  </div>
+  <label class="checkrow" id="anyrow" hidden>
+    <input type="checkbox" id="any-mac" checked>
+    <span><b>Any Fetch MAC Address</b>
+      <em>Answer any box in 0c:56:5c that identifies itself as M6xxT-&lt;mac&gt;, instead of one MAC.
+          Unticked, a specific MAC address must be entered.</em></span>
+  </label>
+  <div class="macrow" id="macrow" hidden>
+    <label for="mac">Fetch box MAC</label>
+    <input id="mac" type="text" placeholder="AA:BB:CC:DD:EE:FF" autocomplete="off"
+           spellcheck="false" maxlength="17" inputmode="text">
+    <span class="help" id="mac-help">Printed on the bottom of the case.</span>
+  </div>
+  <div class="boxlist" id="boxlist" hidden>
+    <div class="boxhead"><b>Fetch boxes</b> <span id="box-count"></span>
+      <button class="ghost small" id="forget">Forget previous boxes</button></div>
+    <div class="boxes" id="boxes"></div>
+  </div>
+</section>
+
+<section class="card" id="bundlecard">
+  <div class="cardhead">
+    <h2>Bundle</h2>
+    <label class="ghost small pick" for="bundlefile">Choose bundle&hellip;</label>
+    <input type="file" id="bundlefile" accept=".gz,.tgz,.tar.gz,application/gzip">
+  </div>
+  <div id="dropzone" class="dropzone">
+    <b id="bundle-title">No bundle loaded</b>
+    <span id="bundle-sub">Drop an hdfr bundle here (hdfr-bundle.tar.gz), or choose a file. The installer ships without one.</span>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Progress</h2>
+  <ol class="steps">
+    <li data-step="listen"><b>Listen</b><span>Start the DNS server and watch what the box asks for. Nothing is intercepted yet.</span></li>
+    <li data-step="arm"><b>Arm</b><span>Serve the injector and the bundle, then follow the instructions below.</span></li>
+    <li data-step="box"><b>Box</b><span>The box asks for the redirect page and fetches the bundle.</span></li>
+    <li data-step="install"><b>Install</b><span>The box stages, verifies and installs. It reboots when done.</span></li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>State</h2>
+  <div class="kv">
+    <div class="k">Host for the box</div><div class="v" id="v-host2">&mdash;</div>
+    <div class="k">Stages seen</div><div class="v" id="v-stages">&mdash;</div>
+    <div class="k">Bundle</div><div class="v" id="v-bundle">&mdash;</div>
+    <div class="k">Upstream DNS</div><div class="v" id="v-up">&mdash;</div>
+    <div class="k">Operation</div><div class="v" id="v-op">&mdash;</div>
+    <div class="k">DHCP</div><div class="v" id="v-dhcp">&mdash;</div>
+    <div class="k">Vendor files</div><div class="v" id="v-fp">&mdash;</div>
+    <div class="k">Note</div><div class="v" id="v-note">&mdash;</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="cardhead">
+    <h2>Events</h2>
+    <span id="copied" class="copied"></span>
+    <button class="ghost small" id="copy">Copy</button>
+    <button class="ghost small" id="diagb">Copy diagnostics</button>
+    <button class="ghost small" id="logb">Log folder</button>
+  </div>
+  <pre id="log"></pre>
+</section>
+<script src="/app.js"></script>
+</body>
+</html>
